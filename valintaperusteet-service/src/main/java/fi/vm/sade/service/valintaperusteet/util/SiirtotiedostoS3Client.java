@@ -46,19 +46,21 @@ public class SiirtotiedostoS3Client {
     this.maxHakukohdeCountInFile = maxHakukohdeCountInFile;
   }
 
-  public String createSiirtotiedosto(List<?> data, String operationId, int operationSubId) {
+  public String createSiirtotiedosto(
+      List<?> data, String operationId, int operationSubId, long executionStartedAtEpochMillis) {
     try {
       logger.info(
           "{} {} Tallennetaan siirtotiedosto, koko {}", operationId, operationSubId, data.size());
       ObjectMetadata result =
-          siirtotiedostoPalvelu.saveSiirtotiedosto(
+          siirtotiedostoPalvelu.saveUniqueSiirtotiedosto(
               "valintaperusteet",
               "hakukohde",
               "",
               operationId,
               operationSubId,
               new ByteArrayInputStream(gson.toJson(data).getBytes()),
-              2);
+              2,
+              executionStartedAtEpochMillis);
       return result.key;
     } catch (Exception e) {
       logger.error("Virhe tallennettaessa siirtotiedostoa:", e);
