@@ -42,6 +42,7 @@ public class SiirtotiedostoServiceImpl implements SiirtotiedostoService {
 
   public String createSiirtotiedostot(LocalDateTime startDatetime, LocalDateTime endDatetime) {
     logger.info("Creating siirtotiedostot for window {} - {}", startDatetime, endDatetime);
+    final long executionStartedAtEpochMillis = System.currentTimeMillis();
     List<String> oids = hakukohdeViiteDAO.findNewOrChangedHakukohdeOids(startDatetime, endDatetime);
     List<String> siirtotiedostoKeys = new ArrayList<>();
     String operationId = UUID.randomUUID().toString();
@@ -58,7 +59,10 @@ public class SiirtotiedostoServiceImpl implements SiirtotiedostoService {
             valintaperusteService.haeSiirtotiedostoValintaperusteet(dtoList);
         siirtotiedostoKeys.add(
             siirtotiedostoS3Client.createSiirtotiedosto(
-                valintaperusteet, operationId, siirtotiedostoKeys.size() + 1));
+                valintaperusteet,
+                operationId,
+                siirtotiedostoKeys.size() + 1,
+                executionStartedAtEpochMillis));
       }
     }
 

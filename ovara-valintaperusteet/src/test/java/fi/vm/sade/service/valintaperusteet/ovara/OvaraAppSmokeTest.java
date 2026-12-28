@@ -3,6 +3,7 @@ package fi.vm.sade.service.valintaperusteet.ovara;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -73,7 +74,7 @@ public class OvaraAppSmokeTest {
   @Test
   public void muuttuneenHakukohteenValintaperusteetKirjoitetaanS3een() {
     when(siirtotiedostoS3Client.getMaxHakukohdeCountInFile()).thenReturn(10000);
-    when(siirtotiedostoS3Client.createSiirtotiedosto(anyList(), anyString(), anyInt()))
+    when(siirtotiedostoS3Client.createSiirtotiedosto(anyList(), anyString(), anyInt(), anyLong()))
         .thenReturn("testi-avain");
 
     // Edellisen ikkunan aikana muuttunut hakukohde ei saa tulla mukaan. Paljastaa
@@ -91,7 +92,8 @@ public class OvaraAppSmokeTest {
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<SiirtotiedostoValintaperusteetDTO>> data =
         ArgumentCaptor.forClass(List.class);
-    verify(siirtotiedostoS3Client).createSiirtotiedosto(data.capture(), anyString(), anyInt());
+    verify(siirtotiedostoS3Client)
+        .createSiirtotiedosto(data.capture(), anyString(), anyInt(), anyLong());
     assertEquals(
         List.of(hakukohdeOid), data.getValue().stream().map(d -> d.getHakukohdeOid()).toList());
 
